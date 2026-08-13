@@ -1,4 +1,6 @@
 import "./style.css";
+import en from "./locales/en.json";
+import ja from "./locales/ja.json";
 import {
   convertColor,
   findColorMatches,
@@ -15,12 +17,31 @@ const DEFAULT_ALPHA = 0.65;
 const DEFAULT_INPUT = "#f4a261\nrgb(42 157 143)\n#663399\nhsl(8 82% 68%)";
 const SETTINGS_STORAGE_KEY = "acl:settings";
 const THEME_STORAGE_KEY = "acl:theme";
+const LOCALE_STORAGE_KEY = "acl:locale";
+
+type Locale = "ja" | "en";
+type Messages = typeof en;
+
+const locales: Record<Locale, Messages> = { en, ja };
+let currentLocale: Locale = getInitialLocale();
+const initialMessages = locales[currentLocale];
 
 type SavedSettings = {
   readonly background: string;
   readonly alpha: number;
   readonly source: string;
 };
+
+function getInitialLocale(): Locale {
+  const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+
+  if (stored === "ja" || stored === "en") {
+    return stored;
+  }
+
+  const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+  return languages.some((language) => language.toLowerCase().startsWith("ja")) ? "ja" : "en";
+}
 
 const app = document.querySelector<HTMLDivElement>("#app");
 
@@ -32,10 +53,19 @@ app.innerHTML = `
   <main class="shell">
     <header class="hero">
       <div class="brand">
-        <h1>Alpha Color Lab</h1>
+        <h1 id="app-name">${initialMessages.appName}</h1>
       </div>
-      <p class="intro">背景の上で指定した色に見える、半透明の CSS カラーをつくります。</p>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">ダークモード</button>
+      <p id="header-description" class="intro">${initialMessages.header.description}</p>
+      <div class="header-actions">
+        <label class="language-control" for="language-select">
+          <span id="language-label">${initialMessages.header.language}</span>
+          <select id="language-select">
+            <option value="ja"${currentLocale === "ja" ? " selected" : ""}>${initialMessages.languageNames.ja}</option>
+            <option value="en"${currentLocale === "en" ? " selected" : ""}>${initialMessages.languageNames.en}</option>
+          </select>
+        </label>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">${initialMessages.header.themeDark}</button>
+      </div>
     </header>
 
     <section class="workspace" aria-label="色の変換">
@@ -43,31 +73,31 @@ app.innerHTML = `
         <div class="panel-heading">
           <span class="step">01</span>
           <div>
-            <h2>条件を決める</h2>
-            <p>背景色と重ねる濃さ</p>
+            <h2 id="conditions-title">${initialMessages.conditions.title}</h2>
+            <p id="conditions-subtitle">${initialMessages.conditions.subtitle}</p>
           </div>
         </div>
 
-        <label class="field-label" for="background">背景色</label>
+        <label id="background-label" class="field-label" for="background">${initialMessages.conditions.backgroundLabel}</label>
         <div class="background-input">
           <input id="background" type="text" value="${DEFAULT_BACKGROUND}" spellcheck="false" autocomplete="off" />
           <input id="background-picker" class="color-picker" type="color" value="#17212b" aria-label="背景色を選択" />
         </div>
-        <p class="field-hint">CSS で解析できる色を入力できます。右の色選択ボタンから HEX を選べます。</p>
+        <p id="background-hint" class="field-hint">${initialMessages.conditions.backgroundHint}</p>
         <p class="field-error" id="background-error" role="alert"></p>
 
         <div class="alpha-heading">
-          <label class="field-label" for="alpha">アルファ値</label>
+          <label id="alpha-label" class="field-label" for="alpha">${initialMessages.conditions.alphaLabel}</label>
           <output id="alpha-output" for="alpha">65%</output>
         </div>
         <input id="alpha" type="range" min="0.01" max="1" step="0.01" value="${DEFAULT_ALPHA}" />
-        <div class="range-labels"><span>透過</span><span>不透明</span></div>
+        <div class="range-labels"><span id="alpha-transparent">${initialMessages.conditions.transparent}</span><span id="alpha-opaque">${initialMessages.conditions.opaque}</span></div>
         <input id="alpha-number" class="alpha-number" type="number" min="0.01" max="1" step="0.01" value="${DEFAULT_ALPHA}" aria-label="アルファ値" />
 
-        <button id="sample-button" class="text-button" type="button">サンプルを読み込む <span>↗</span></button>
+        <button id="sample-button" class="text-button" type="button"><span id="sample-button-label">${initialMessages.conditions.sample}</span> <span>↗</span></button>
         <label class="save-settings">
           <input id="save-settings" type="checkbox" />
-          <span>最新の設定を保存</span>
+          <span id="save-settings-label">${initialMessages.conditions.saveSettings}</span>
         </label>
       </aside>
 
@@ -75,18 +105,18 @@ app.innerHTML = `
         <div class="panel-heading">
           <span class="step">02</span>
           <div>
-            <h2>色を見つける</h2>
-            <p>テキスト内の色を検出</p>
+            <h2 id="input-title">${initialMessages.input.title}</h2>
+            <p id="input-subtitle">${initialMessages.input.subtitle}</p>
           </div>
         </div>
-        <label class="field-label" for="source">色文字列</label>
+        <label id="source-label" class="field-label" for="source">${initialMessages.input.label}</label>
         <textarea id="source" spellcheck="false" placeholder="#ff6b6b&#10;rgb(0 120 255)&#10;hsl(8 82% 68%)">${DEFAULT_INPUT}</textarea>
         <div class="textarea-footer">
-          <span>1 行 1 色、または文章中の色を入力</span>
-          <span id="character-count">0文字</span>
+          <span id="input-hint">${initialMessages.input.hint}</span>
+          <span id="character-count">${initialMessages.input.characterCount.replace("{count}", "0")}</span>
         </div>
         <div class="supported-formats">
-          <span>対応形式</span>
+          <span id="supported-label">${initialMessages.input.supported}</span>
           <code>HEX</code><code>RGB</code><code>HSL</code><code>HWB</code>
         </div>
       </section>
@@ -95,12 +125,12 @@ app.innerHTML = `
     <section class="results-section" aria-live="polite">
       <div class="results-heading">
         <div>
-          <h2>変換結果</h2>
-          <p>入力内容を保ったまま、色だけを置き換えます。</p>
+          <h2 id="results-title">${initialMessages.results.title}</h2>
+          <p id="results-subtitle">${initialMessages.results.subtitle}</p>
         </div>
         <div class="result-meta">
           <span id="result-count">0件</span>
-          <button id="copy-all" class="copy-all" type="button" disabled>すべてコピー</button>
+          <button id="copy-all" class="copy-all" type="button" disabled>${initialMessages.results.copyAll}</button>
         </div>
       </div>
       <div id="results" class="results-grid"></div>
@@ -108,9 +138,9 @@ app.innerHTML = `
       <section id="errors-section" class="errors-section" hidden>
         <div class="errors-heading">
           <div>
-            <h3>変換できなかった箇所</h3>
+            <h3 id="errors-title">${initialMessages.errors.title}</h3>
           </div>
-          <span class="error-count"><span>失敗件数</span><span id="error-count">0件</span></span>
+          <span class="error-count"><span id="error-count-label">${initialMessages.errors.countLabel}</span><span id="error-count">${initialMessages.errors.count.replace("{count}", "0")}</span></span>
         </div>
         <div id="errors" class="errors-list"></div>
       </section>
@@ -127,6 +157,8 @@ const alphaNumber = getElement<HTMLInputElement>("alpha-number");
 const alphaOutput = getElement<HTMLOutputElement>("alpha-output");
 const sourceInput = getElement<HTMLTextAreaElement>("source");
 const saveSettingsInput = getElement<HTMLInputElement>("save-settings");
+const languageSelect = getElement<HTMLSelectElement>("language-select");
+const languageLabel = getElement<HTMLSpanElement>("language-label");
 const characterCount = getElement<HTMLSpanElement>("character-count");
 const resultCount = getElement<HTMLSpanElement>("result-count");
 const results = getElement<HTMLDivElement>("results");
@@ -166,6 +198,52 @@ function getElement<T extends HTMLElement>(id: string): T {
   }
 
   return element as T;
+}
+
+function setText(id: string, value: string): void {
+  getElement<HTMLElement>(id).textContent = value;
+}
+
+function interpolate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+}
+
+function applyLocale(): void {
+  const copy = locales[currentLocale];
+  document.documentElement.lang = currentLocale;
+
+  setText("app-name", copy.appName);
+  setText("header-description", copy.header.description);
+  setText("language-label", copy.header.language);
+  setText("conditions-title", copy.conditions.title);
+  setText("conditions-subtitle", copy.conditions.subtitle);
+  setText("background-label", copy.conditions.backgroundLabel);
+  setText("background-hint", copy.conditions.backgroundHint);
+  setText("alpha-label", copy.conditions.alphaLabel);
+  setText("alpha-transparent", copy.conditions.transparent);
+  setText("alpha-opaque", copy.conditions.opaque);
+  setText("sample-button-label", copy.conditions.sample);
+  setText("save-settings-label", copy.conditions.saveSettings);
+  setText("input-title", copy.input.title);
+  setText("input-subtitle", copy.input.subtitle);
+  setText("source-label", copy.input.label);
+  setText("input-hint", copy.input.hint);
+  setText("supported-label", copy.input.supported);
+  setText("results-title", copy.results.title);
+  setText("results-subtitle", copy.results.subtitle);
+  setText("copy-all", copy.results.copyAll);
+  setText("errors-title", copy.errors.title);
+  setText("error-count-label", copy.errors.countLabel);
+  setText("error-count", interpolate(copy.errors.count, { count: 0 }));
+  setText("character-count", interpolate(copy.input.characterCount, { count: sourceInput.value.length.toLocaleString(currentLocale) }));
+
+  languageSelect.value = currentLocale;
+  languageSelect.options[0]!.textContent = copy.languageNames.ja;
+  languageSelect.options[1]!.textContent = copy.languageNames.en;
+  backgroundPicker.setAttribute("aria-label", copy.conditions.backgroundLabel);
+  alphaNumber.setAttribute("aria-label", copy.conditions.alphaLabel);
+  render();
+  applyTheme();
 }
 
 function getStoredTheme(): "light" | "dark" | null {
@@ -232,7 +310,8 @@ function applyTheme(): void {
   }
 
   const isDark = selectedTheme === "dark" || (selectedTheme === null && systemDarkMode.matches);
-  themeToggle.textContent = isDark ? "ライトモード" : "ダークモード";
+  const copy = locales[currentLocale];
+  themeToggle.textContent = isDark ? copy.header.themeLight : copy.header.themeDark;
   themeToggle.setAttribute("aria-pressed", String(isDark));
   themeColor?.setAttribute("content", isDark ? "#242421" : "#f3f3ef");
 }
@@ -243,10 +322,13 @@ function getAlpha(): number {
 }
 
 function render(): void {
+  const copy = locales[currentLocale];
   const alpha = getAlpha();
   alphaOutput.value = formatAlpha(alpha);
   alphaOutput.textContent = `${Math.round(alpha * 100)}%`;
-  characterCount.textContent = `${sourceInput.value.length.toLocaleString("ja-JP")}文字`;
+  characterCount.textContent = interpolate(copy.input.characterCount, {
+    count: sourceInput.value.length.toLocaleString(currentLocale),
+  });
 
   let background: Rgb;
 
@@ -254,8 +336,8 @@ function render(): void {
     background = parseColor(backgroundInput.value.trim());
     backgroundError.textContent = "";
   } catch {
-    backgroundError.textContent = "背景色を解析できません。HEX、RGB、HSL、色名などを入力してください。";
-    renderResults(sourceInput.value, [], "背景色を直してから変換できます。");
+    backgroundError.textContent = copy.conditions.backgroundError;
+    renderResults(sourceInput.value, [], copy.results.backgroundError);
     return;
   }
 
@@ -273,21 +355,22 @@ type Conversion = {
 };
 
 function renderResults(source: string, items: Conversion[], emptyMessage?: string): void {
+  const copy = locales[currentLocale];
   const convertedItems = items.filter(({ result }) => result.output);
   const failedItems = items.filter(({ result }) => !result.output);
   const output = buildOutput(source, items);
   latestOutputText = output.text;
   resultCount.textContent = items.length === 0
-    ? "0件"
-    : `${convertedItems.length}/${items.length}件を変換`;
+    ? copy.results.countEmpty
+    : interpolate(copy.results.count, { converted: convertedItems.length, total: items.length });
   copyAllButton.disabled = source.length === 0;
 
   if (!source) {
     results.innerHTML = `
       <div class="empty-state">
         <span class="empty-icon">＋</span>
-        <p>${emptyMessage ?? "色文字列を入力すると、ここに結果が現れます。"}</p>
-        <span>例: #ff6b6b / rgb(0 120 255) / hsl(8 82% 68%)</span>
+        <p>${emptyMessage ?? copy.results.empty}</p>
+        <span>${copy.results.examples}</span>
       </div>
     `;
   } else {
@@ -301,6 +384,7 @@ function renderResults(source: string, items: Conversion[], emptyMessage?: strin
 }
 
 function buildOutput(source: string, items: Conversion[]): { html: string; text: string } {
+  const copy = locales[currentLocale];
   let html = "";
   let text = "";
   let cursor = 0;
@@ -320,8 +404,8 @@ function buildOutput(source: string, items: Conversion[]): { html: string; text:
       html += `<mark class="converted-token" title="${escapeHtml(match.source)} → ${escapeHtml(result.output)}">${escapeHtml(replacement)}</mark>`;
     } else {
       const errorId = `conversion-error-${failureIndex}`;
-      const label = `${match.line}行目の変換できなかった色 ${match.source}`;
-      html += `<mark class="unchanged-token" data-error-target="${errorId}" role="button" tabindex="0" aria-label="${escapeHtml(label)}" title="クリックして詳細へ移動">${escapeHtml(replacement)}</mark>`;
+      const label = interpolate(copy.errors.markAria, { line: match.line, color: match.source });
+      html += `<mark class="unchanged-token" data-error-target="${errorId}" role="button" tabindex="0" aria-label="${escapeHtml(label)}" title="${escapeHtml(copy.errors.markTitle)}">${escapeHtml(replacement)}</mark>`;
       failureIndex += 1;
     }
     text += replacement;
@@ -335,19 +419,20 @@ function buildOutput(source: string, items: Conversion[]): { html: string; text:
 }
 
 function renderErrors(items: Conversion[]): void {
-  errorCount.textContent = `${items.length}件`;
+  const copy = locales[currentLocale];
+  errorCount.textContent = interpolate(copy.errors.count, { count: items.length });
   errorsSection.hidden = items.length === 0;
   errors.innerHTML = `
     <div class="errors-list-header" aria-hidden="true">
-      <span>行数</span>
-      <span>色コード</span>
-      <span>コメント</span>
+      <span>${copy.errors.lineHeader}</span>
+      <span>${copy.errors.colorHeader}</span>
+      <span>${copy.errors.commentHeader}</span>
     </div>
     ${items.map(({ match, result }, index) => `
       <article id="conversion-error-${index}" class="error-item" tabindex="-1">
         <span class="error-line">${match.line}行目</span>
         <code>${escapeHtml(match.source)}</code>
-        <span class="error-recommendation">必要なアルファ値: <strong>${result.minimumAlpha} 以上</strong></span>
+        <span class="error-recommendation">${copy.errors.alpha} <strong>${result.minimumAlpha} ${copy.errors.alphaSuffix}</strong></span>
       </article>
     `).join("")}
   `;
@@ -412,6 +497,18 @@ sourceInput.addEventListener("input", () => {
   persistSettings();
 });
 
+languageSelect.addEventListener("change", () => {
+  const nextLocale = languageSelect.value;
+
+  if (nextLocale !== "ja" && nextLocale !== "en") {
+    return;
+  }
+
+  currentLocale = nextLocale;
+  window.localStorage.setItem(LOCALE_STORAGE_KEY, currentLocale);
+  applyLocale();
+});
+
 saveSettingsInput.addEventListener("change", () => {
   if (saveSettingsInput.checked) {
     persistSettings();
@@ -474,20 +571,21 @@ copyAllButton.addEventListener("click", async () => {
 });
 
 async function copyText(value: string, button: HTMLButtonElement): Promise<void> {
+  const copy = locales[currentLocale];
+
   try {
     await navigator.clipboard.writeText(value);
-    const original = button.textContent;
-    button.textContent = "COPIED";
+    const original = button.textContent ?? copy.results.copyAll;
+    button.textContent = copy.copy.copied;
     window.setTimeout(() => {
       button.textContent = original;
     }, 1200);
   } catch {
-    button.textContent = "COPY FAILED";
+    button.textContent = copy.copy.failed;
     window.setTimeout(() => {
-      button.textContent = "COPY";
+      button.textContent = copy.results.copyAll;
     }, 1200);
   }
 }
 
-render();
-applyTheme();
+applyLocale();

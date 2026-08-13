@@ -1,0 +1,60 @@
+{
+  "appName": "Alpha Color Lab",
+  "header": {
+    "description": "背景の上で指定した色に見える、半透明の CSS カラーをつくります。",
+    "themeDark": "ダークモード",
+    "themeLight": "ライトモード",
+    "language": "言語"
+  },
+  "conditions": {
+    "title": "条件を決める",
+    "subtitle": "背景色と重ねる濃さ",
+    "backgroundLabel": "背景色",
+    "backgroundHint": "CSS で解析できる色を入力できます。右の色選択ボタンから HEX を選べます。",
+    "backgroundError": "背景色を解析できません。HEX、RGB、HSL、色名などを入力してください。",
+    "alphaLabel": "アルファ値",
+    "transparent": "透過",
+    "opaque": "不透明",
+    "sample": "サンプルを読み込む",
+    "saveSettings": "最新の設定を保存"
+  },
+  "input": {
+    "title": "色を見つける",
+    "subtitle": "テキスト内の色を検出",
+    "label": "色文字列",
+    "hint": "1 行 1 色、または文章中の色を入力",
+    "characterCount": "{count}文字",
+    "supported": "対応形式"
+  },
+  "results": {
+    "title": "変換結果",
+    "subtitle": "入力内容を保ったまま、色だけを置き換えます。",
+    "countEmpty": "0件",
+    "count": "{converted}/{total}件を変換",
+    "copyAll": "すべてコピー",
+    "empty": "色文字列を入力すると、ここに結果が現れます。",
+    "backgroundError": "背景色を直してから変換できます。",
+    "noColors": "解析できる色がありません。",
+    "examples": "例: #ff6b6b / rgb(0 120 255) / hsl(8 82% 68%)"
+  },
+  "errors": {
+    "title": "変換できなかった箇所",
+    "countLabel": "失敗件数",
+    "count": "{count}件",
+    "lineHeader": "行数",
+    "colorHeader": "色コード",
+    "commentHeader": "コメント",
+    "alpha": "必要なアルファ値:",
+    "alphaSuffix": "以上",
+    "markTitle": "クリックして詳細へ移動",
+    "markAria": "{line}行目の変換できなかった色 {color}"
+  },
+  "copy": {
+    "copied": "コピーしました",
+    "failed": "コピーに失敗しました"
+  },
+  "languageNames": {
+    "ja": "日本語",
+    "en": "English"
+  }
+}

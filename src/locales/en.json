@@ -1,0 +1,60 @@
+{
+  "appName": "Alpha Color Lab",
+  "header": {
+    "description": "Create a translucent CSS color that appears as the specified color over a background.",
+    "themeDark": "Dark mode",
+    "themeLight": "Light mode",
+    "language": "Language"
+  },
+  "conditions": {
+    "title": "Set conditions",
+    "subtitle": "Background and opacity",
+    "backgroundLabel": "Background color",
+    "backgroundHint": "Enter a CSS-parseable color. Use the picker on the right to choose a HEX value.",
+    "backgroundError": "The background color could not be parsed. Enter a HEX, RGB, HSL, or named color.",
+    "alphaLabel": "Alpha",
+    "transparent": "Transparent",
+    "opaque": "Opaque",
+    "sample": "Load sample",
+    "saveSettings": "Save latest settings"
+  },
+  "input": {
+    "title": "Find colors",
+    "subtitle": "Detect colors in text",
+    "label": "Color strings",
+    "hint": "One color per line, or colors inside text",
+    "characterCount": "{count} characters",
+    "supported": "Supported formats"
+  },
+  "results": {
+    "title": "Results",
+    "subtitle": "Replace colors while keeping the rest of your input intact.",
+    "countEmpty": "0 results",
+    "count": "{converted} of {total} converted",
+    "copyAll": "Copy all",
+    "empty": "Enter color strings to see the result here.",
+    "backgroundError": "Fix the background color before converting.",
+    "noColors": "No parseable colors found.",
+    "examples": "Example: #ff6b6b / rgb(0 120 255) / hsl(8 82% 68%)"
+  },
+  "errors": {
+    "title": "Could not convert",
+    "countLabel": "Failures",
+    "count": "{count} failures",
+    "lineHeader": "Line",
+    "colorHeader": "Color",
+    "commentHeader": "Comment",
+    "alpha": "Required alpha:",
+    "alphaSuffix": "or higher",
+    "markTitle": "Click to view details",
+    "markAria": "Unconverted color {color} on line {line}"
+  },
+  "copy": {
+    "copied": "Copied",
+    "failed": "Copy failed"
+  },
+  "languageNames": {
+    "ja": "日本語",
+    "en": "English"
+  }
+}
